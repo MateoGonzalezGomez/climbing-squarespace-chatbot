@@ -1,0 +1,62 @@
+# Render Blueprint Configuration
+# https://docs.render.com/blueprint-spec
+
+services:
+  - type: web
+    name: climbing-chatbot-cloud-bridge
+    runtime: node
+    plan: starter  # Use 'starter' for free tier, upgrade as needed
+    region: oregon  # Choose region closest to your users
+    
+    # Repository configuration
+    repo: https://github.com/your-username/climbing-squarespace-chatbot.git
+    rootDir: cloud-bridge
+    branch: main
+    
+    # Build configuration
+    buildCommand: npm install
+    startCommand: npm start
+    
+    # Auto deploy
+    autoDeploy: true
+    
+    # Health check
+    healthCheckPath: /health
+    
+    # Environment variables
+    envVars:
+      - key: NODE_ENV
+        value: production
+      
+      - key: TUNNEL_URL
+        value: ""  # Set this to your ngrok tunnel URL
+        
+      - key: ENABLE_DETAILED_LOGGING
+        value: "true"
+        
+      - key: HEALTH_CHECK_INTERVAL
+        value: "60000"
+        
+      - key: REQUEST_TIMEOUT
+        value: "30000"
+        
+      - key: MAX_RETRIES
+        value: "3"
+        
+      - key: RETRY_DELAY
+        value: "2000"
+        
+      - key: AUTO_REFRESH_TUNNEL
+        value: "true"
+        
+      - key: ENABLE_HEALTH_MONITORING
+        value: "true"
+        
+      - key: ENABLE_FORWARDING
+        value: "true"
+
+# Databases (if needed in the future)
+# databases:
+#   - name: climbing-chatbot-db
+#     databaseName: chatbot
+#     user: chatbot_user

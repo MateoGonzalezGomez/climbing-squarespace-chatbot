@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Chat Assistant</title>
+    <link rel="stylesheet" href="chat-widget.css">
+</head>
+<body>
+    <!-- Chat Widget Container -->
+    <div id="climbing-chat-widget" class="chat-widget" role="complementary" aria-label="Climbing Chat Assistant">
+        
+        <!-- Chat Toggle Button -->
+        <button 
+            id="chat-toggle" 
+            class="chat-toggle" 
+            aria-label="Open climbing chat assistant"
+            aria-expanded="false"
+            aria-controls="chat-container"
+        >
+            <svg class="chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/>
+            </svg>
+            <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Chat Container -->
+        <div id="chat-container" class="chat-container" aria-hidden="true">
+            
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="chat-title">
+                    <h2>Climbing Assistant</h2>
+                    <p>Ask me about climbing techniques, safety, and gear</p>
+                </div>
+                <button 
+                    id="chat-minimize" 
+                    class="chat-minimize-btn"
+                    aria-label="Minimize chat"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Chat Messages Area -->
+            <main class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Chat conversation">
+                
+                <!-- Welcome Message -->
+                <div class="message assistant-message welcome-message" role="article">
+                    <div class="message-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <div class="message-content">
+                        <p>Hello! I'm your climbing assistant. I can help with:</p>
+                        <ul>
+                            <li>Climbing techniques and training</li>
+                            <li>Safety protocols and gear recommendations</li>
+                            <li>Route planning and conditions</li>
+                            <li>Equipment maintenance and usage</li>
+                        </ul>
+                        <p>What would you like to know about climbing?</p>
+                    </div>
+                    <time class="message-time" datetime="">Just now</time>
+                </div>
+
+            </main>
+
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="typing-indicator" role="status" aria-label="Assistant is typing" aria-hidden="true">
+                <div class="message-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                    </svg>
+                </div>
+                <div class="typing-animation">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <footer class="chat-input-container">
+                <form id="chat-form" class="chat-form" role="form">
+                    <div class="input-wrapper">
+                        <label for="chat-input" class="sr-only">Type your climbing question</label>
+                        <textarea 
+                            id="chat-input" 
+                            class="chat-input"
+                            placeholder="Ask about climbing techniques, safety, gear..."
+                            rows="1"
+                            aria-describedby="chat-input-help"
+                            maxlength="1000"
+                        ></textarea>
+                        <div id="chat-input-help" class="sr-only">
+                            Press Enter to send your message, or Shift+Enter for a new line
+                        </div>
+                    </div>
+                    <button 
+                        type="submit" 
+                        id="send-button" 
+                        class="send-button"
+                        aria-label="Send message"
+                        disabled
+                    >
+                        <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                        </svg>
+                        <svg class="loading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a10 10 0 0 1 10 10"/>
+                        </svg>
+                    </button>
+                </form>
+                
+                <!-- Connection Status -->
+                <div id="connection-status" class="connection-status" role="status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal" role="dialog" aria-labelledby="error-title" aria-hidden="true">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="error-title">Connection Error</h3>
+                <button class="modal-close" aria-label="Close error dialog">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p id="error-message">Unable to connect to the climbing assistant. Please try again later.</p>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-primary" onclick="closeErrorModal()">Try Again</button>
+                <button class="btn btn-secondary" onclick="closeErrorModal()">Close</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Screen Reader Only Elements -->
+    <div class="sr-only" id="chat-announcements" aria-live="assertive"></div>
+
+    <!-- Widget Configuration (will be set by Squarespace integration) -->
+    <script>
+        window.CLIMBING_CHAT_CONFIG = {
+            apiEndpoint: 'https://your-cloud-bridge.railway.app/chat',
+            theme: 'climbing',
+            position: 'bottom-right',
+            autoOpen: false,
+            welcomeMessage: true,
+            maxMessageLength: 1000,
+            typingDelay: 1000,
+            retryAttempts: 3,
+            offlineMessage: 'Chat is currently offline. Please try again later.'
+        };
+    </script>
+
+    <!-- Main Chat Script -->
+    <script src="chat-client.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# ngrok Tunnel Files - Add these to your main .gitignore
+
+# Environment configuration with sensitive tokens
+.env.tunnel
+
+# Log files and runtime data
+logs/
+*.log
+
+# ngrok configuration with tokens
+ngrok.yml
+
+# Tunnel URL cache files
+tunnel-url.txt
+health-status.json
+
+# Process ID files
+*.pid
+
+# Windows batch files (if you want to exclude them)
+# *.bat
+
+# Backup files
+*.bak
+*.backup
+
+# Temporary files
+*.tmp
+*.temp

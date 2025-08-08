@@ -1,0 +1,29 @@
+{
+  "name": "climbing-chatbot-local-server",
+  "version": "1.0.0",
+  "description": "Local Express.js server for receiving messages from Squarespace chatbot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test-endpoints.js",
+    "tunnel:start": "node tunnel-manager.js start",
+    "tunnel:stop": "node tunnel-manager.js stop",
+    "tunnel:status": "node tunnel-manager.js status",
+    "tunnel:restart": "node tunnel-manager.js restart",
+    "tunnel:health": "node health-check.js check --verbose",
+    "tunnel:monitor": "node health-check.js monitor",
+    "tunnel:local": "node health-check.js local",
+    "tunnel:check-tunnel": "node health-check.js tunnel"
+  },
+  "keywords": ["express", "chatbot", "squarespace", "climbing"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

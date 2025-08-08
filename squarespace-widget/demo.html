@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Chat Widget - Demo & Testing</title>
+    <meta name="description" content="Demo page for testing the Climbing Chat Widget before Squarespace integration">
+    
+    <!-- Demo page specific styles -->
+    <style>
+        /* Demo page layout */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+
+        .demo-header {
+            background: linear-gradient(135deg, #2c5530, #4a7c59);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .demo-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .demo-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .demo-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section h2 {
+            color: #2c5530;
+            margin-top: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .demo-section p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .demo-section ul {
+            color: #64748b;
+            line-height: 1.6;
+            padding-left: 1.5rem;
+        }
+
+        .demo-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .config-panel {
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .config-panel h3 {
+            color: #334155;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .config-button {
+            background: #2c5530;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .config-button:hover {
+            background: #4a7c59;
+        }
+
+        .status-panel {
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .status-panel h4 {
+            color: #166534;
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-panel p {
+            color: #166534;
+            margin: 0;
+            font-size: 0.875rem;
+        }
+
+        .warning-panel {
+            background: #fef3c7;
+            border: 1px solid #fde047;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .warning-panel h4 {
+            color: #92400e;
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .warning-panel p {
+            color: #92400e;
+            margin: 0;
+            font-size: 0.875rem;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .feature-item {
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border-left: 4px solid #2c5530;
+        }
+
+        .feature-item h4 {
+            color: #2c5530;
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .feature-item p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .sample-content {
+            padding: 2rem;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .sample-content h2 {
+            color: #2c5530;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .demo-content {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .demo-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+
+    <!-- Chat Widget CSS -->
+    <link rel="stylesheet" href="chat-widget.css">
+</head>
+<body>
+    <!-- Demo Page Header -->
+    <header class="demo-header">
+        <h1>🧗‍♂️ Climbing Chat Widget</h1>
+        <p>Demo & Testing Environment - Professional Climbing Assistant for Squarespace</p>
+    </header>
+
+    <!-- Demo Content -->
+    <main class="demo-content">
+        <!-- Feature Overview -->
+        <section class="demo-section">
+            <h2>🌟 Widget Features</h2>
+            <p>This chat widget provides an intelligent climbing assistant that integrates seamlessly with Squarespace websites.</p>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <h4>🎨 Elegant Design</h4>
+                    <p>Clean, minimal styling that matches Squarespace aesthetics</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📱 Mobile Responsive</h4>
+                    <p>Optimized for all device sizes with touch-friendly interactions</p>
+                </div>
+                <div class="feature-item">
+                    <h4>♿ Accessibility</h4>
+                    <p>Full ARIA compliance with keyboard navigation support</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔌 Cloud Integration</h4>
+                    <p>Connects to your cloud bridge endpoint for AI responses</p>
+                </div>
+                <div class="feature-item">
+                    <h4>💬 Smart UX</h4>
+                    <p>Typing indicators, message states, and error handling</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⚙️ Configurable</h4>
+                    <p>Easy configuration for endpoints and customization</p>
+                </div>
+            </div>
+
+            <div class="status-panel">
+                <h4>✅ Demo Status</h4>
+                <p>Widget is loaded and ready for testing. Click the chat button in the bottom-right corner to start!</p>
+            </div>
+        </section>
+
+        <!-- Configuration Panel -->
+        <section class="demo-section">
+            <h2>⚙️ Configuration</h2>
+            <p>Test different configurations and endpoint URLs:</p>
+            
+            <div class="config-panel">
+                <h3>API Endpoint</h3>
+                <input 
+                    type="url" 
+                    id="api-endpoint" 
+                    class="config-input" 
+                    placeholder="https://your-cloud-bridge.railway.app/chat"
+                    value="https://your-cloud-bridge.railway.app/chat"
+                >
+                
+                <h3>Theme Position</h3>
+                <select id="position-select" class="config-input">
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="bottom-left">Bottom Left</option>
+                </select>
+                
+                <button class="config-button" onclick="updateConfiguration()">
+                    Update Configuration
+                </button>
+            </div>
+
+            <div class="warning-panel">
+                <h4>⚠️ Testing Note</h4>
+                <p>For full functionality, ensure your cloud bridge server is running and accessible. The default endpoint is configured for Railway deployment.</p>
+            </div>
+
+            <h3>Current Configuration:</h3>
+            <div class="code-block" id="current-config">
+                Loading configuration...
+            </div>
+        </section>
+
+        <!-- Testing Instructions -->
+        <section class="demo-section">
+            <h2>🧪 Testing Guide</h2>
+            <p>Use this demo to thoroughly test the chat widget before integrating with Squarespace:</p>
+            
+            <ul>
+                <li><strong>Basic Functionality:</strong> Open/close the chat, send test messages</li>
+                <li><strong>Responsive Design:</strong> Resize your browser to test mobile layout</li>
+                <li><strong>Accessibility:</strong> Navigate using only keyboard (Tab, Enter, Escape)</li>
+                <li><strong>Error Handling:</strong> Test with invalid endpoint URLs</li>
+                <li><strong>Message Formatting:</strong> Try messages with **bold**, *italic*, and `code`</li>
+                <li><strong>Long Messages:</strong> Test with very long messages to check scrolling</li>
+                <li><strong>Connection Issues:</strong> Test offline behavior and reconnection</li>
+            </ul>
+
+            <h3>Sample Test Messages:</h3>
+            <div class="code-block">
+What climbing knots should I know for sport climbing?
+
+Tell me about **belaying safety** and proper technique.
+
+How do I maintain my climbing gear?
+
+What are the different *types of climbing holds*?
+
+Explain the grading systems for climbing routes.
+
+What safety equipment do I need for `outdoor climbing`?
+            </div>
+        </section>
+
+        <!-- Integration Instructions -->
+        <section class="demo-section">
+            <h2>🔗 Squarespace Integration</h2>
+            <p>Ready to add this to your Squarespace site? Follow these steps:</p>
+            
+            <ol>
+                <li>Copy the widget files to your preferred hosting location</li>
+                <li>Add the HTML structure to a Squarespace Code Block</li>
+                <li>Include the CSS in your site's Custom CSS area</li>
+                <li>Add the JavaScript to your site's Code Injection</li>
+                <li>Configure your cloud bridge endpoint URL</li>
+                <li>Test thoroughly before going live</li>
+            </ol>
+
+            <p>For detailed instructions, see the integration guide included with the widget files.</p>
+            
+            <div class="status-panel">
+                <h4>📁 Widget Files</h4>
+                <p>chat-widget.html, chat-widget.css, chat-client.js, plus integration guides and documentation.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sample Content Area -->
+    <section class="sample-content">
+        <h2>Sample Website Content</h2>
+        <p>This demo simulates a typical Squarespace website layout. The chat widget appears as a floating element that doesn't interfere with your site's design.</p>
+        <p>Scroll around, interact with the page, and test how the chat widget behaves in a realistic environment.</p>
+        
+        <div style="height: 400px; display: flex; align-items: center; justify-content: center; background: white; margin: 2rem auto; max-width: 800px; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+            <div style="text-align: center; color: #64748b;">
+                <h3>Your Squarespace Content Here</h3>
+                <p>The chat widget integrates seamlessly without affecting your existing layout.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Widget (from separate HTML file structure) -->
+    <div id="climbing-chat-widget" class="chat-widget" role="complementary" aria-label="Climbing Chat Assistant">
+        
+        <!-- Chat Toggle Button -->
+        <button 
+            id="chat-toggle" 
+            class="chat-toggle" 
+            aria-label="Open climbing chat assistant"
+            aria-expanded="false"
+            aria-controls="chat-container"
+        >
+            <svg class="chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/>
+            </svg>
+            <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Chat Container -->
+        <div id="chat-container" class="chat-container" aria-hidden="true">
+            
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="chat-title">
+                    <h2>Climbing Assistant</h2>
+                    <p>Ask me about climbing techniques, safety, and gear</p>
+                </div>
+                <button 
+                    id="chat-minimize" 
+                    class="chat-minimize-btn"
+                    aria-label="Minimize chat"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Chat Messages Area -->
+            <main class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Chat conversation">
+                
+                <!-- Welcome Message -->
+                <div class="message assistant-message welcome-message" role="article">
+                    <div class="message-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <div class="message-content">
+                        <p>Hello! I'm your climbing assistant. I can help with:</p>
+                        <ul>
+                            <li>Climbing techniques and training</li>
+                            <li>Safety protocols and gear recommendations</li>
+                            <li>Route planning and conditions</li>
+                            <li>Equipment maintenance and usage</li>
+                        </ul>
+                        <p>What would you like to know about climbing?</p>
+                    </div>
+                    <time class="message-time" datetime="">Just now</time>
+                </div>
+
+            </main>
+
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="typing-indicator" role="status" aria-label="Assistant is typing" aria-hidden="true">
+                <div class="message-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                    </svg>
+                </div>
+                <div class="typing-animation">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <footer class="chat-input-container">
+                <form id="chat-form" class="chat-form" role="form">
+                    <div class="input-wrapper">
+                        <label for="chat-input" class="sr-only">Type your climbing question</label>
+                        <textarea 
+                            id="chat-input" 
+                            class="chat-input"
+                            placeholder="Ask about climbing techniques, safety, gear..."
+                            rows="1"
+                            aria-describedby="chat-input-help"
+                            maxlength="1000"
+                        ></textarea>
+                        <div id="chat-input-help" class="sr-only">
+                            Press Enter to send your message, or Shift+Enter for a new line
+                        </div>
+                    </div>
+                    <button 
+                        type="submit" 
+                        id="send-button" 
+                        class="send-button"
+                        aria-label="Send message"
+                        disabled
+                    >
+                        <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                        </svg>
+                        <svg class="loading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a10 10 0 0 1 10 10"/>
+                        </svg>
+                    </button>
+                </form>
+                
+                <!-- Connection Status -->
+                <div id="connection-status" class="connection-status" role="status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal" role="dialog" aria-labelledby="error-title" aria-hidden="true">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="error-title">Connection Error</h3>
+                <button class="modal-close" aria-label="Close error dialog">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p id="error-message">Unable to connect to the climbing assistant. Please try again later.</p>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-primary" onclick="closeErrorModal()">Try Again</button>
+                <button class="btn btn-secondary" onclick="closeErrorModal()">Close</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Screen Reader Only Elements -->
+    <div class="sr-only" id="chat-announcements" aria-live="assertive"></div>
+
+    <!-- Widget Configuration -->
+    <script>
+        window.CLIMBING_CHAT_CONFIG = {
+            apiEndpoint: 'https://your-cloud-bridge.railway.app/chat',
+            theme: 'climbing',
+            position: 'bottom-right',
+            autoOpen: false,
+            welcomeMessage: true,
+            maxMessageLength: 1000,
+            typingDelay: 1000,
+            retryAttempts: 3,
+            offlineMessage: 'Chat is currently offline. Please try again later.'
+        };
+
+        // Demo page functions
+        function updateConfiguration() {
+            const endpoint = document.getElementById('api-endpoint').value;
+            const position = document.getElementById('position-select').value;
+            
+            window.CLIMBING_CHAT_CONFIG.apiEndpoint = endpoint;
+            window.CLIMBING_CHAT_CONFIG.position = position;
+            
+            displayCurrentConfig();
+            alert('Configuration updated! Reload the page to see changes.');
+        }
+
+        function displayCurrentConfig() {
+            const configElement = document.getElementById('current-config');
+            configElement.textContent = JSON.stringify(window.CLIMBING_CHAT_CONFIG, null, 2);
+        }
+
+        // Display initial config
+        document.addEventListener('DOMContentLoaded', function() {
+            displayCurrentConfig();
+        });
+    </script>
+
+    <!-- Main Chat Script -->
+    <script src="chat-client.js"></script>
+</body>
+</html>

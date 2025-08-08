@@ -1,0 +1,65 @@
+{
+  "name": "climbing-chatbot-e2e-testing",
+  "version": "1.0.0",
+  "description": "Comprehensive end-to-end testing suite for Squarespace climbing chatbot pipeline",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "jest --testNamePattern='E2E'",
+    "test:unit": "jest --testNamePattern='Unit'",
+    "test:integration": "jest --testNamePattern='Integration'",
+    "test:load": "jest --testNamePattern='Load'",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:load",
+    "monitor": "node monitoring/dashboard.js",
+    "setup": "node scripts/setup-all.js",
+    "verify": "node scripts/verify-integration.js",
+    "health-check": "node scripts/health-check-all.js"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "jest": "^29.7.0",
+    "jest-environment-node": "^29.7.0",
+    "playwright": "^1.40.0",
+    "supertest": "^6.3.3",
+    "ws": "^8.14.2"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "socket.io-client": "^4.7.2",
+    "cors": "^2.8.5",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1",
+    "inquirer": "^8.2.5",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.7"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000,
+    "setupFilesAfterEnv": ["./setup/jest-setup.js"],
+    "collectCoverageFrom": [
+      "../**/*.js",
+      "!../node_modules/**",
+      "!../testing/**",
+      "!**/coverage/**"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/coverage/"
+    ],
+    "verbose": true
+  },
+  "keywords": [
+    "testing",
+    "e2e",
+    "chatbot",
+    "squarespace",
+    "integration"
+  ],
+  "author": "Task Worker 5",
+  "license": "MIT"
+}

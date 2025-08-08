@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Chatbot - Monitoring Dashboard</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #444;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .service-status {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+        
+        .status-indicator.healthy { background: #4CAF50; }
+        .status-indicator.unhealthy { background: #F44336; }
+        .status-indicator.unknown { background: #FF9800; }
+        
+        .service-info {
+            flex: 1;
+        }
+        
+        .service-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .service-details {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .alert {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .alert.error {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .alert.warning {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+        
+        .alert.info {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        
+        .dismiss-alert {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+        }
+        
+        .dismiss-alert:hover {
+            opacity: 0.7;
+        }
+        
+        .message-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            background: #fafafa;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .message-status {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .message-status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .message-status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .message-content {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        .response-time {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .input-group input {
+            padding: 0.75rem;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+        
+        .logs-container {
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            background: #f8f8f8;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .log-entry {
+            margin-bottom: 0.25rem;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .log-timestamp {
+            color: #666;
+            margin-right: 0.5rem;
+        }
+        
+        .log-level {
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        .log-level.ERROR { color: #f44336; }
+        .log-level.WARN { color: #ff9800; }
+        .log-level.INFO { color: #2196f3; }
+        .log-level.SUCCESS { color: #4caf50; }
+        .log-level.DEBUG { color: #9e9e9e; }
+        
+        .timestamp {
+            color: #888;
+            font-size: 0.8rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 1000;
+        }
+        
+        .connection-status.connected {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        
+        .connection-status.disconnected {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connection-status">Connecting...</div>
+    
+    <div class="header">
+        <h1>🧗‍♂️ Climbing Chatbot Monitoring Dashboard</h1>
+        <div class="subtitle">Real-time monitoring and health tracking</div>
+    </div>
+    
+    <div class="container">
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="test-message" placeholder="Enter test message..." value="Dashboard test message">
+                <button class="btn btn-primary" onclick="sendTestMessage()">Send Test Message</button>
+            </div>
+            <button class="btn btn-secondary" onclick="refreshData()">Refresh Data</button>
+            <button class="btn btn-secondary" onclick="clearAlerts()">Clear Alerts</button>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- System Metrics -->
+            <div class="card">
+                <h3>📊 System Metrics</h3>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-value" id="total-messages">0</div>
+                        <div class="metric-label">Total Messages</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="success-rate">0%</div>
+                        <div class="metric-label">Success Rate</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="avg-response-time">0ms</div>
+                        <div class="metric-label">Avg Response Time</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="uptime">0h</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Service Status -->
+            <div class="card">
+                <h3>🏥 Service Health</h3>
+                <div id="service-status">
+                    <div class="loading">Loading service status...</div>
+                </div>
+            </div>
+            
+            <!-- Alerts -->
+            <div class="card">
+                <h3>🚨 Alerts</h3>
+                <div id="alerts-container">
+                    <div style="text-align: center; color: #666; padding: 1rem;">
+                        No alerts at this time
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Messages -->
+            <div class="card">
+                <h3>💬 Recent Messages</h3>
+                <div id="recent-messages">
+                    <div class="loading">Loading recent messages...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Chart -->
+        <div class="card">
+            <h3>📈 Performance Chart</h3>
+            <div class="chart-container">
+                <canvas id="performance-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- System Logs -->
+        <div class="card">
+            <h3>📄 System Logs</h3>
+            <div class="logs-container" id="logs-container">
+                <div class="loading">Loading logs...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        class DashboardClient {
+            constructor() {
+                this.socket = io();
+                this.performanceChart = null;
+                this.setupSocketHandlers();
+                this.initializeChart();
+                this.loadInitialData();
+            }
+            
+            setupSocketHandlers() {
+                this.socket.on('connect', () => {
+                    this.updateConnectionStatus(true);
+                    console.log('Connected to monitoring server');
+                });
+                
+                this.socket.on('disconnect', () => {
+                    this.updateConnectionStatus(false);
+                    console.log('Disconnected from monitoring server');
+                });
+                
+                this.socket.on('metrics-update', (data) => {
+                    this.updateMetrics(data);
+                });
+                
+                this.socket.on('service-status', (data) => {
+                    this.updateServiceStatus(data);
+                });
+                
+                this.socket.on('new-alert', (alert) => {
+                    this.addAlert(alert);
+                });
+                
+                this.socket.on('alert-dismissed', (alertId) => {
+                    this.removeAlert(alertId);
+                });
+                
+                this.socket.on('test-result', (result) => {
+                    this.handleTestResult(result);
+                });
+                
+                this.socket.on('logs-update', (logs) => {
+                    this.updateLogs(logs);
+                });
+            }
+            
+            updateConnectionStatus(connected) {
+                const statusEl = document.getElementById('connection-status');
+                statusEl.className = 'connection-status ' + (connected ? 'connected' : 'disconnected');
+                statusEl.textContent = connected ? 'Connected' : 'Disconnected';
+            }
+            
+            updateMetrics(data) {
+                document.getElementById('total-messages').textContent = data.messageCount || 0;
+                document.getElementById('success-rate').textContent = 
+                    Math.round((data.successRate || 0) * 100) + '%';
+                document.getElementById('avg-response-time').textContent = 
+                    (data.avgResponseTime || 0) + 'ms';
+                document.getElementById('uptime').textContent = 
+                    this.formatUptime(data.uptimeMs || 0);
+                
+                this.updateRecentMessages(data.recentMessages || []);
+                this.updatePerformanceChart(data.performanceHistory || []);
+                this.updateAlerts(data.alerts || []);
+            }
+            
+            updateServiceStatus(services) {
+                const container = document.getElementById('service-status');
+                container.innerHTML = '';
+                
+                Object.entries(services).forEach(([serviceName, data]) => {
+                    const statusDiv = document.createElement('div');
+                    statusDiv.className = 'service-status';
+                    
+                    const indicator = document.createElement('div');
+                    indicator.className = `status-indicator ${data.status}`;
+                    
+                    const info = document.createElement('div');
+                    info.className = 'service-info';
+                    
+                    const name = document.createElement('div');
+                    name.className = 'service-name';
+                    name.textContent = this.formatServiceName(serviceName);
+                    
+                    const details = document.createElement('div');
+                    details.className = 'service-details';
+                    
+                    let detailsText = `Status: ${data.status}`;
+                    if (data.responseTime) {
+                        detailsText += ` | Response: ${data.responseTime}ms`;
+                    }
+                    if (data.lastCheck) {
+                        detailsText += ` | Last check: ${this.formatTimestamp(data.lastCheck)}`;
+                    }
+                    if (data.error) {
+                        detailsText += ` | Error: ${data.error}`;
+                    }
+                    
+                    details.textContent = detailsText;
+                    
+                    info.appendChild(name);
+                    info.appendChild(details);
+                    statusDiv.appendChild(indicator);
+                    statusDiv.appendChild(info);
+                    container.appendChild(statusDiv);
+                });
+            }
+            
+            updateRecentMessages(messages) {
+                const container = document.getElementById('recent-messages');
+                container.innerHTML = '';
+                
+                if (messages.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #666; padding: 1rem;">No recent messages</div>';
+                    return;
+                }
+                
+                messages.forEach(msg => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message-item';
+                    
+                    const header = document.createElement('div');
+                    header.className = 'message-header';
+                    
+                    const timestamp = document.createElement('span');
+                    timestamp.className = 'timestamp';
+                    timestamp.textContent = this.formatTimestamp(msg.timestamp);
+                    
+                    const status = document.createElement('span');
+                    status.className = `message-status ${msg.status}`;
+                    status.textContent = msg.status;
+                    
+                    header.appendChild(timestamp);
+                    header.appendChild(status);
+                    
+                    const content = document.createElement('div');
+                    content.className = 'message-content';
+                    content.textContent = msg.message;
+                    
+                    const responseTime = document.createElement('div');
+                    responseTime.className = 'response-time';
+                    responseTime.textContent = `Response time: ${msg.responseTime}ms`;
+                    
+                    messageDiv.appendChild(header);
+                    messageDiv.appendChild(content);
+                    messageDiv.appendChild(responseTime);
+                    container.appendChild(messageDiv);
+                });
+            }
+            
+            updateAlerts(alerts) {
+                const container = document.getElementById('alerts-container');
+                container.innerHTML = '';
+                
+                if (alerts.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #666; padding: 1rem;">No alerts at this time</div>';
+                    return;
+                }
+                
+                alerts.forEach(alert => {
+                    this.addAlertElement(alert);
+                });
+            }
+            
+            addAlert(alert) {
+                this.addAlertElement(alert);
+            }
+            
+            addAlertElement(alert) {
+                const container = document.getElementById('alerts-container');
+                
+                // Clear "no alerts" message if it exists
+                if (container.innerHTML.includes('No alerts')) {
+                    container.innerHTML = '';
+                }
+                
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert ${alert.type}`;
+                alertDiv.setAttribute('data-alert-id', alert.id);
+                
+                const message = document.createElement('span');
+                message.textContent = alert.message;
+                
+                const dismissBtn = document.createElement('button');
+                dismissBtn.className = 'dismiss-alert';
+                dismissBtn.innerHTML = '×';
+                dismissBtn.onclick = () => this.dismissAlert(alert.id);
+                
+                alertDiv.appendChild(message);
+                alertDiv.appendChild(dismissBtn);
+                container.appendChild(alertDiv);
+            }
+            
+            removeAlert(alertId) {
+                const alertEl = document.querySelector(`[data-alert-id="${alertId}"]`);
+                if (alertEl) {
+                    alertEl.remove();
+                }
+                
+                const container = document.getElementById('alerts-container');
+                if (container.children.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #666; padding: 1rem;">No alerts at this time</div>';
+                }
+            }
+            
+            dismissAlert(alertId) {
+                fetch(`/api/alerts/dismiss/${alertId}`, { method: 'POST' })
+                    .catch(err => console.error('Failed to dismiss alert:', err));
+            }
+            
+            initializeChart() {
+                const ctx = document.getElementById('performance-chart').getContext('2d');
+                this.performanceChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Response Time (ms)',
+                            data: [],
+                            borderColor: 'rgb(102, 126, 234)',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.1,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Response Time (ms)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Time'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updatePerformanceChart(performanceHistory) {
+                if (!this.performanceChart || !performanceHistory.length) return;
+                
+                const labels = performanceHistory.map(p => this.formatTimestamp(p.timestamp)).reverse();
+                const data = performanceHistory.map(p => p.responseTime).reverse();
+                
+                this.performanceChart.data.labels = labels.slice(-20); // Last 20 points
+                this.performanceChart.data.datasets[0].data = data.slice(-20);
+                this.performanceChart.update('none');
+            }
+            
+            updateLogs(logs) {
+                const container = document.getElementById('logs-container');
+                container.innerHTML = '';
+                
+                if (logs.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #666; padding: 1rem;">No logs available</div>';
+                    return;
+                }
+                
+                logs.forEach(log => {
+                    const logDiv = document.createElement('div');
+                    logDiv.className = 'log-entry';
+                    
+                    if (log.raw) {
+                        logDiv.textContent = log.raw;
+                    } else {
+                        const timestamp = document.createElement('span');
+                        timestamp.className = 'log-timestamp';
+                        timestamp.textContent = this.formatTimestamp(log.timestamp);
+                        
+                        const level = document.createElement('span');
+                        level.className = `log-level ${log.level}`;
+                        level.textContent = log.level;
+                        
+                        const message = document.createElement('span');
+                        message.textContent = `${log.source}: ${log.message}`;
+                        
+                        logDiv.appendChild(timestamp);
+                        logDiv.appendChild(level);
+                        logDiv.appendChild(message);
+                    }
+                    
+                    container.appendChild(logDiv);
+                });
+                
+                // Auto-scroll to bottom
+                container.scrollTop = container.scrollHeight;
+            }
+            
+            loadInitialData() {
+                fetch('/api/metrics')
+                    .then(response => response.json())
+                    .then(data => this.updateMetrics(data))
+                    .catch(err => console.error('Failed to load metrics:', err));
+                
+                // Request logs
+                this.socket.emit('request-logs', { limit: 100 });
+            }
+            
+            handleTestResult(result) {
+                if (result.success) {
+                    alert(`Test message sent successfully!\\nResponse time: ${result.responseTime}ms\\nStatus: ${result.status}`);
+                } else {
+                    alert(`Test message failed:\\n${result.error}`);
+                }
+            }
+            
+            formatUptime(uptimeMs) {
+                const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+                const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+                return `${hours}h ${minutes}m`;
+            }
+            
+            formatTimestamp(timestamp) {
+                return new Date(timestamp).toLocaleTimeString();
+            }
+            
+            formatServiceName(serviceName) {
+                return serviceName.replace(/([A-Z])/g, ' $1')
+                    .replace(/^./, str => str.toUpperCase());
+            }
+        }
+        
+        // Global functions for buttons
+        function sendTestMessage() {
+            const message = document.getElementById('test-message').value || 'Dashboard test message';
+            window.dashboard.socket.emit('request-test', { message });
+        }
+        
+        function refreshData() {
+            window.dashboard.loadInitialData();
+            window.dashboard.socket.emit('request-logs', { limit: 100 });
+        }
+        
+        function clearAlerts() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const alertId = alert.getAttribute('data-alert-id');
+                if (alertId) {
+                    window.dashboard.dismissAlert(alertId);
+                }
+            });
+        }
+        
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.dashboard = new DashboardClient();
+        });
+    </script>
+</body>
+</html>

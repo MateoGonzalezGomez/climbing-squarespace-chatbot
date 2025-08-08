@@ -1,0 +1,35 @@
+version: "2"
+authtoken: ${NGROK_AUTH_TOKEN}
+region: us
+console_ui: true
+console_ui_color: transparent
+update_check: false
+update_channel: stable
+
+tunnels:
+  climbing-chatbot:
+    proto: http
+    addr: 3001
+    schemes:
+      - https
+    hostname: ${NGROK_SUBDOMAIN}.ngrok-free.app
+    inspect: true
+    bind_tls: true
+    # Remove ngrok warning banner
+    request_header:
+      add:
+        - "ngrok-skip-browser-warning: true"
+    # Custom response headers
+    response_header:
+      add:
+        - "X-Tunnel-Provider: ngrok"
+        - "X-Local-Server: climbing-chatbot"
+      remove:
+        - "X-Powered-By"
+
+log_level: info
+log_format: json
+log: ./logs/ngrok.log
+
+# Metadata for monitoring
+metadata: '{"service": "climbing-chatbot", "environment": "local-development"}'

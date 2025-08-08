@@ -1,0 +1,27 @@
+# Railway Deployment Configuration
+# https://docs.railway.app/reference/config-file
+
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm start"
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+# Health check configuration
+healthcheckPath = "/health"
+healthcheckTimeout = 10
+watchPatterns = ["**/*.js", "package.json"]
+
+# Environment variables
+[environment]
+NODE_ENV = "production"
+ENABLE_DETAILED_LOGGING = "true"
+HEALTH_CHECK_INTERVAL = "60000"
+REQUEST_TIMEOUT = "30000"
+MAX_RETRIES = "3"
+RETRY_DELAY = "2000"
+AUTO_REFRESH_TUNNEL = "true"
+ENABLE_HEALTH_MONITORING = "true"
+ENABLE_FORWARDING = "true"
